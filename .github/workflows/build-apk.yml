@@ -1,0 +1,57 @@
+name: Build Dota 2 Ultimate APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Dota2CounterpickAndroid_Project.zip'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unpack project
+        run: unzip -q Dota2CounterpickAndroid_Project.zip -d source
+
+      - name: Build APK
+        working-directory: source/Dota2CounterpickAndroid
+        run: gradle --no-daemon assembleDebug
+
+      - name: Prepare APK
+        run: |
+          mkdir -p dist
+          cp source/Dota2CounterpickAndroid/app/build/outputs/apk/debug/app-debug.apk dist/Dota2Ultimate.apk
+          test -s dist/Dota2Ultimate.apk
+          unzip -t dist/Dota2Ultimate.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Dota2Ultimate-APK
+          path: dist/Dota2Ultimate.apk
+          if-no-files-found: error
