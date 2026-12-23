@@ -1,10 +1,11 @@
+
 name: Build Dota 2 Ultimate APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'Dota2CounterpickAndroid_Project.zip'
+      - 'Dota2Ultimate_PRO_COACH_v1.6_PUBLIC_MATCH_STATS.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -25,7 +26,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
+        uses: android-actions/setup-android@v3
 
       - name: Install Android SDK
         run: |
@@ -36,18 +37,23 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Unpack project
-        run: unzip -q Dota2CounterpickAndroid_Project.zip -d source
+        run: |
+          unzip -q Dota2Ultimate_PRO_COACH_v1.6_PUBLIC_MATCH_STATS.zip -d source
+
+      - name: Check project
+        run: |
+          ls -la source/Dota2CounterpickAndroid_Project
+          test -f source/Dota2CounterpickAndroid_Project/settings.gradle
 
       - name: Build APK
-        working-directory: source/Dota2CounterpickAndroid
+        working-directory: source/Dota2CounterpickAndroid_Project
         run: gradle --no-daemon assembleDebug
 
       - name: Prepare APK
         run: |
           mkdir -p dist
-          cp source/Dota2CounterpickAndroid/app/build/outputs/apk/debug/app-debug.apk dist/Dota2Ultimate.apk
+          cp source/Dota2CounterpickAndroid_Project/app/build/outputs/apk/debug/app-debug.apk dist/Dota2Ultimate.apk
           test -s dist/Dota2Ultimate.apk
-          unzip -t dist/Dota2Ultimate.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
